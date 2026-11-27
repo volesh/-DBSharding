@@ -1,0 +1,40 @@
+req=001 status=200 response={"user":{"id":"15017038628508234645","name":"User-41847","age":39,"phone":"+12074266750"},"shardId":"shard1","logicalShardId":6887,"serverHost":"shard1-replica2","pool":{"total":5,"active":5,"idle":0,"waiting":1}}
+
+req=002 status=200 response={"user":{"id":"15017038628508234645","name":"User-41847","age":39,"phone":"+12074266750"},"shardId":"shard1","logicalShardId":6887,"serverHost":"shard1-replica2","pool":{"total":5,"active":5,"idle":0,"waiting":0}}
+
+req=003 status=200 response={"user":{"id":"15017038628508234645","name":"User-41847","age":39,"phone":"+12074266750"},"shardId":"shard1","logicalShardId":6887,"serverHost":"shard1-replica2","pool":{"total":5,"active":5,"idle":0,"waiting":1}}
+
+req=004 status=200 response={"user":{"id":"15017038628508234645","name":"User-41847","age":39,"phone":"+12074266750"},"shardId":"shard1","logicalShardId":6887,"serverHost":"shard1-replica1","pool":{"total":5,"active":5,"idle":0,"waiting":0}}
+
+req=005 status=200 response={"user":{"id":"15017038628508234645","name":"User-41847","age":39,"phone":"+12074266750"},"shardId":"shard1","logicalShardId":6887,"serverHost":"shard1-replica2","pool":{"total":5,"active":5,"idle":0,"waiting":0}}
+
+req=006 status=200 response={"user":{"id":"15017038628508234645","name":"User-41847","age":39,"phone":"+12074266750"},"shardId":"shard1","logicalShardId":6887,"serverHost":"shard1-replica1","pool":{"total":5,"active":5,"idle":0,"waiting":0}}
+
+req=007 status=200 response={"user":{"id":"15017038628508234645","name":"User-41847","age":39,"phone":"+12074266750"},"shardId":"shard1","logicalShardId":6887,"serverHost":"shard1-replica2","pool":{"total":5,"active":5,"idle":0,"waiting":1}}
+
+req=008 status=200 response={"user":{"id":"15017038628508234645","name":"User-41847","age":39,"phone":"+12074266750"},"shardId":"shard1","logicalShardId":6887,"serverHost":"shard1-replica1","pool":{"total":5,"active":5,"idle":0,"waiting":0}}
+
+req=009 status=200 response={"user":{"id":"15017038628508234645","name":"User-41847","age":39,"phone":"+12074266750"},"shardId":"shard1","logicalShardId":6887,"serverHost":"shard1-replica1","pool":{"total":5,"active":5,"idle":0,"waiting":0}}
+
+req=010 status=200 response={"user":{"id":"15017038628508234645","name":"User-41847","age":39,"phone":"+12074266750"},"shardId":"shard1","logicalShardId":6887,"serverHost":"shard1-replica2","pool":{"total":5,"active":5,"idle":0,"waiting":0}}
+
+req=011 status=200 response={"user":{"id":"15017038628508234645","name":"User-41847","age":39,"phone":"+12074266750"},"shardId":"shard1","logicalShardId":6887,"serverHost":"shard1-replica2","pool":{"total":5,"active":4,"idle":1,"waiting":0}}
+
+req=012 status=200 response={"user":{"id":"15017038628508234645","name":"User-41847","age":39,"phone":"+12074266750"},"shardId":"shard1","logicalShardId":6887,"serverHost":"shard1-replica1","pool":{"total":5,"active":5,"idle":0,"waiting":0}}
+
+req=013 status=200 response={"user":{"id":"15017038628508234645","name":"User-41847","age":39,"phone":"+12074266750"},"shardId":"shard1","logicalShardId":6887,"serverHost":"shard1-replica1","pool":{"total":5,"active":4,"idle":1,"waiting":0}}
+
+req=014 status=200 response={"user":{"id":"15017038628508234645","name":"User-41847","age":39,"phone":"+12074266750"},"shardId":"shard1","logicalShardId":6887,"serverHost":"shard1-replica2","pool":{"total":5,"active":4,"idle":1,"waiting":0}}
+
+req=015 status=200 response={"user":{"id":"15017038628508234645","name":"User-41847","age":39,"phone":"+12074266750"},"shardId":"shard1","logicalShardId":6887,"serverHost":"shard1-replica2","pool":{"total":5,"active":4,"idle":1,"waiting":0}}
+
+req=016 status=200 response={"user":{"id":"15017038628508234645","name":"User-41847","age":39,"phone":"+12074266750"},"shardId":"shard1","logicalShardId":6887,"serverHost":"shard1-replica2","pool":{"total":5,"active":1,"idle":4,"waiting":0}}
+
+req=017 status=200 response={"user":{"id":"15017038628508234645","name":"User-41847","age":39,"phone":"+12074266750"},"shardId":"shard1","logicalShardId":6887,"serverHost":"shard1-replica1","pool":{"total":5,"active":4,"idle":1,"waiting":0}}
+
+req=018 status=200 response={"user":{"id":"15017038628508234645","name":"User-41847","age":39,"phone":"+12074266750"},"shardId":"shard1","logicalShardId":6887,"serverHost":"shard1-replica1","pool":{"total":5,"active":1,"idle":4,"waiting":0}}
+
+req=019 status=200 response={"user":{"id":"15017038628508234645","name":"User-41847","age":39,"phone":"+12074266750"},"shardId":"shard1","logicalShardId":6887,"serverHost":"shard1-replica2","pool":{"total":5,"active":1,"idle":4,"waiting":0}}
+
+req=020 status=200 response={"user":{"id":"15017038628508234645","name":"User-41847","age":39,"phone":"+12074266750"},"shardId":"shard1","logicalShardId":6887,"serverHost":"shard1-replica1","pool":{"total":5,"active":0,"idle":5,"waiting":0}}
+

@@ -1,0 +1,261 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    depends_on:
+      shard1-pgbouncer-write:
+        condition: service_started
+      shard1-pgbouncer-read:
+        condition: service_started
+      shard2-pgbouncer-write:
+        condition: service_started
+      shard2-pgbouncer-read:
+        condition: service_started
+
+    volumes:
+      - .:/app
+      - /app/node_modules
+    command: npm run dev:container
+
+  shard1-primary:
+    build: ./docker/postgres
+    ports:
+      - "5433:5432"
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    command: >
+      postgres
+      -c wal_level=replica
+      -c max_wal_senders=10
+      -c max_replication_slots=10
+      -c hot_standby=on
+      -c listen_addresses='*'
+    volumes:
+      - shard1_primary_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  shard1-replica1:
+    build: ./docker/postgres
+    ports:
+      - "5434:5432"
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_PRIMARY_HOST: ${SHARD_1_PRIMARY_HOST}
+      POSTGRES_PRIMARY_PORT: ${DB_PORT}
+    depends_on:
+      shard1-primary:
+        condition: service_healthy
+    volumes:
+      - shard1_replica1_data:/var/lib/postgresql/data
+    entrypoint: ["replica-entrypoint.sh"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  shard1-replica2:
+    build: ./docker/postgres
+    ports:
+      - "5435:5432"
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_PRIMARY_HOST: ${SHARD_1_PRIMARY_HOST}
+      POSTGRES_PRIMARY_PORT: ${DB_PORT}
+    depends_on:
+      shard1-primary:
+        condition: service_healthy
+    volumes:
+      - shard1_replica2_data:/var/lib/postgresql/data
+    entrypoint: ["replica-entrypoint.sh"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  shard1-haproxy:
+    image: haproxy:2.9-alpine
+    volumes:
+      - ./docker/haproxy/shard1.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    depends_on:
+      shard1-replica1:
+        condition: service_healthy
+      shard1-replica2:
+        condition: service_healthy
+
+  shard1-pgbouncer-write:
+    image: edoburu/pgbouncer:v1.25.2-p0
+    env_file: [.env]
+    environment:
+      LISTEN_PORT: "5432"
+      DB_HOST: shard1-primary
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      AUTH_TYPE: scram-sha-256
+      POOL_MODE: transaction
+      DEFAULT_POOL_SIZE: ${DB_POOL_MAX}
+    depends_on:
+      shard1-primary:
+        condition: service_healthy
+
+  shard1-pgbouncer-read:
+    image: edoburu/pgbouncer:v1.25.2-p0
+    env_file: [.env]
+    environment:
+      LISTEN_PORT: "5432"
+      DB_HOST: shard1-haproxy
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      AUTH_TYPE: scram-sha-256
+      POOL_MODE: transaction
+      DEFAULT_POOL_SIZE: ${DB_POOL_MAX}
+    depends_on:
+      - shard1-haproxy
+
+  shard2-primary:
+    build: ./docker/postgres
+    ports:
+      - "5436:5432"
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    command: >
+      postgres
+      -c wal_level=replica
+      -c max_wal_senders=10
+      -c max_replication_slots=10
+      -c hot_standby=on
+      -c listen_addresses='*'
+    volumes:
+      - shard2_primary_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  shard2-replica1:
+    build: ./docker/postgres
+    ports:
+      - "5437:5432"
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_PRIMARY_HOST: ${SHARD_2_PRIMARY_HOST}
+      POSTGRES_PRIMARY_PORT: ${DB_PORT}
+    depends_on:
+      shard2-primary:
+        condition: service_healthy
+    volumes:
+      - shard2_replica1_data:/var/lib/postgresql/data
+    entrypoint: ["replica-entrypoint.sh"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  shard2-replica2:
+    build: ./docker/postgres
+    ports:
+      - "5438:5432"
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_PRIMARY_HOST: ${SHARD_2_PRIMARY_HOST}
+      POSTGRES_PRIMARY_PORT: ${DB_PORT}
+    depends_on:
+      shard2-primary:
+        condition: service_healthy
+    volumes:
+      - shard2_replica2_data:/var/lib/postgresql/data
+    entrypoint: ["replica-entrypoint.sh"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  shard2-haproxy:
+    image: haproxy:2.9-alpine
+    volumes:
+      - ./docker/haproxy/shard2.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    depends_on:
+      shard2-replica1:
+        condition: service_healthy
+      shard2-replica2:
+        condition: service_healthy
+
+  shard2-pgbouncer-write:
+    image: edoburu/pgbouncer:v1.25.2-p0
+    env_file: [.env]
+    environment:
+      LISTEN_PORT: "5432"
+      DB_HOST: shard2-primary
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      AUTH_TYPE: scram-sha-256
+      POOL_MODE: transaction
+      DEFAULT_POOL_SIZE: ${DB_POOL_MAX}
+    depends_on:
+      shard2-primary:
+        condition: service_healthy
+
+  shard2-pgbouncer-read:
+    image: edoburu/pgbouncer:v1.25.2-p0
+    env_file: [.env]
+    environment:
+      LISTEN_PORT: "5432"
+      DB_HOST: shard2-haproxy
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      AUTH_TYPE: scram-sha-256
+      POOL_MODE: transaction
+      DEFAULT_POOL_SIZE: ${DB_POOL_MAX}
+    depends_on:
+      - shard2-haproxy
+
+volumes:
+  shard1_primary_data:
+  shard1_replica1_data:
+  shard1_replica2_data:
+  shard2_primary_data:
+  shard2_replica1_data:
+  shard2_replica2_data:
